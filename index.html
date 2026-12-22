@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="Laboratório SOC pessoal de Layse Sampaio: fila simulada de alertas, triagem N1, escalação N2, MITRE ATT&CK, IOCs e relatórios.">
+<meta name="description" content="Laboratório SOC pessoal de Layse Sampaio: clone simulado de SOC com Wazuh (SIEM), Shuffle (SOAR), FortiGate e IA local Ollama/Qwen, fila de 30 alertas, triagem N1, escalação N2, MITRE ATT&CK, IOCs e relatórios. Simulação de estudo, sem integrações reais.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232dd4bf' d='M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z'/%3E%3C/svg%3E">
 <title>Laboratório SOC — Layse Sampaio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -151,11 +151,93 @@ textarea.f{width:100%;background:var(--bg2);border:1px solid var(--line2);border
 .modal.on{display:flex}
 .modal .box{background:var(--panel2);border:1px solid var(--line2);border-radius:15px;padding:22px;max-width:420px;width:100%}
 .modal h3{margin:0 0 8px}.modal p{color:var(--mut);font-size:14px}
+/* clone simulado: console de operacoes */
+.ops{margin:18px 0 4px;background:linear-gradient(180deg,#101c29,#0d1621);border:1px solid var(--line2);border-radius:14px;overflow:hidden}
+.ops-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px 12px;border-bottom:1px solid var(--line)}
+.ops-head h2{font-size:17px;margin:0}
+.ops-head p{margin:2px 0 0;color:var(--mut);font-size:13px;max-width:78ch}
+.sim-badge{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--med);border:1px solid #57501a;background:#26230c;border-radius:20px;padding:4px 11px;white-space:nowrap}
+.sim-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--med)}
+.ops-head .sp{flex:1}
+.ops-body{padding:14px 16px 16px}
+.ops.closed .ops-body{display:none}
+.integrations{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.integ{background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:12px 13px;min-width:0}
+.integ .i-top{display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none;box-shadow:0 0 0 3px rgba(52,211,153,.15)}
+.dot.warn{background:var(--med);box-shadow:0 0 0 3px rgba(250,204,21,.14)}
+.integ h3{margin:0;font-size:14.5px}
+.integ .role{color:var(--dim);font-size:11.5px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.4px}
+.integ .i-status{margin-left:auto;font-size:11px;font-weight:700;color:var(--ok);white-space:nowrap}
+.integ dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12.5px}
+.integ dt{color:var(--dim);min-width:0} .integ dd{margin:0;font-family:var(--mono);text-align:right;overflow-wrap:normal;word-break:normal}
+.ops-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin-top:12px;align-items:start}
+.ops-panel{background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:13px 14px;min-width:0}
+.ops-panel>h3{margin:0 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut)}
+.ops-panel .sub{color:var(--dim);font-size:12.5px;margin:0 0 10px}
+.stream{list-style:none;margin:0;padding:0;font-family:var(--mono);font-size:12.5px}
+.stream li{border-top:1px solid #182635}
+.stream button{display:flex;gap:10px;width:100%;text-align:left;background:transparent;border:0;color:#c7d6e6;padding:8px 4px;align-items:baseline;min-height:40px}
+.stream button:hover{background:var(--panel2)}
+.stream .t{color:var(--dim);flex:none}
+.stream .src{flex:none;font-weight:600}
+.src-forti{color:var(--alta)} .src-wazuh{color:var(--acc)} .src-shuffle{color:var(--acc2)} .src-ollama{color:#c4b5fd}
+.stream .msg{min-width:0;overflow-wrap:anywhere}
+.stream .act{margin-left:auto;flex:none;font-weight:700;font-size:11px}
+.act-deny{color:var(--crit)} .act-monitor{color:var(--med)} .act-alert{color:var(--alta)} .act-ok{color:var(--ok)}
+.arch{display:flex;flex-wrap:wrap;align-items:stretch;gap:7px}
+.arch .node{background:var(--panel);border:1px solid var(--line2);border-radius:9px;padding:8px 10px;font-size:12.5px;min-width:0}
+.arch .node b{display:block;font-size:13px}
+.arch .node span{color:var(--dim);font-family:var(--mono);font-size:11px;overflow-wrap:anywhere}
+.arch .arr{align-self:center;color:var(--acc);font-family:var(--mono);font-weight:700}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px}
+.metric{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+.metric b{display:block;font-family:var(--mono);font-size:19px;line-height:1.15}
+.metric span{color:var(--mut);font-size:11.5px}
+.sevbars{margin-top:12px;display:grid;gap:6px}
+.sevbar{display:grid;grid-template-columns:74px 1fr 34px;gap:9px;align-items:center;font-size:12.5px;color:var(--mut)}
+.sevbar .track{height:8px;background:#0a141f;border-radius:4px;overflow:hidden}
+.sevbar .track i{display:block;height:100%;border-radius:4px}
+.sevbar output{font-family:var(--mono);text-align:right;color:var(--txt)}
+/* detalhe: correlacao, playbook, assistente */
+.caseops{display:grid;gap:12px;margin:0 0 18px}
+.opbox{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:15px 16px;min-width:0}
+.opbox>h3{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut);margin:0 0 4px}
+.opbox .sub{color:var(--dim);font-size:12.5px;margin:0 0 11px}
+.corr{display:grid;gap:7px;font-family:var(--mono);font-size:12.5px}
+.corr .row{display:flex;gap:10px;flex-wrap:wrap;background:#0a141f;border:1px solid #182635;border-radius:8px;padding:8px 11px;align-items:baseline}
+.corr .src{font-weight:700;flex:none}
+.corr .what{color:#c7d6e6;overflow-wrap:anywhere;min-width:0}
+.corr .act{margin-left:auto;font-weight:700;font-size:11px;flex:none}
+.pb-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pb-head .pb-name{font-family:var(--mono);font-weight:600;color:var(--acc2);overflow-wrap:anywhere}
+.pb-status{font-size:11.5px;font-weight:700;color:var(--dim)}
+.pb-status.done{color:var(--ok)} .pb-status.running{color:var(--med)}
+.pb-steps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:7px}
+.pb-steps li{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:13.5px;color:var(--mut)}
+.pb-steps .n{font-family:var(--mono);font-size:11.5px;font-weight:700;border:1px solid var(--line2);border-radius:50%;width:22px;height:22px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--dim)}
+.pb-steps li.run{color:var(--txt);border-color:#57501a}
+.pb-steps li.run .n{color:var(--med);border-color:var(--med)}
+.pb-steps li.done{color:#c7d6e6}
+.pb-steps li.done .n{color:#06231f;background:var(--ok);border-color:var(--ok)}
+.pb-steps small{display:block;color:var(--dim);font-family:var(--mono);font-size:11.5px;margin-top:2px;overflow-wrap:anywhere}
+.pb-log{display:none;margin-top:11px;background:#070d14;border:1px solid #182635;border-radius:9px;padding:11px 13px;font-family:var(--mono);font-size:12.5px;line-height:1.7;color:#a7f3d0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto}
+.pb-log.on{display:block}
+.pb-result{margin-top:11px;background:#0e2a20;border:1px solid #1e4d3a;border-radius:9px;padding:11px 13px;font-size:13.5px;color:#c9e6d8}
+.ai-prompts{display:flex;gap:7px;flex-wrap:wrap}
+.ai-prompts button{background:var(--panel);border:1px solid var(--line2);border-radius:20px;padding:7px 13px;font-size:13px;font-weight:600;color:var(--txt);min-height:38px}
+.ai-prompts button:hover{border-color:#c4b5fd}
+.ai-out{margin-top:11px;background:#0d0a1a;border:1px solid #33265e;border-radius:10px;padding:13px 15px;font-size:14px;color:#e6e2f7;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.ai-out .ai-meta{display:block;font-family:var(--mono);font-size:11px;color:#a78bfa;margin-bottom:7px}
+.ai-empty{color:var(--dim);font-size:13.5px;margin-top:11px}
 @media(max-width:1020px){
   .layout{grid-template-columns:1fr}
   .queue{position:static}
   .qlist{max-height:340px}
   .stats{grid-template-columns:repeat(3,1fr)}
+  .integrations{grid-template-columns:repeat(2,1fr)}
+  .ops-grid{grid-template-columns:1fr}
+  .metrics{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:640px){
   .wrap{padding:0 12px 40px}
@@ -166,6 +248,13 @@ textarea.f{width:100%;background:var(--bg2);border:1px solid var(--line2);border
   .brand p{display:none}
   .toolbar select{flex:1 1 30%}
   .shift .clock{font-size:24px}
+  .integrations{grid-template-columns:1fr}
+  .ops-head,.ops-body{padding-left:12px;padding-right:12px}
+  .stream button{flex-wrap:wrap;gap:4px 9px}
+  .stream .act{margin-left:0}
+  .corr .act{margin-left:0}
+  .arch .arr{display:none}
+  .arch .node{flex:1 1 42%}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -177,7 +266,7 @@ textarea.f{width:100%;background:var(--bg2);border:1px solid var(--line2);border
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#2dd4bf" d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/><path fill="#06231f" d="M10.6 15.6l-3-3 1.4-1.4 1.6 1.6 4.4-4.4 1.4 1.4z"/></svg>
       <div>
         <h1>Laboratório SOC</h1>
-        <p>Fila de alertas · Triagem N1 → N2 · Layse Sampaio</p>
+        <p>Clone simulado · Wazuh + Shuffle + FortiGate + IA local · Layse Sampaio</p>
       </div>
     </div>
     <div class="seg" role="group" aria-label="Modo de treino">
@@ -191,6 +280,46 @@ textarea.f{width:100%;background:var(--bg2);border:1px solid var(--line2);border
 </header>
 
 <div class="wrap">
+  <section class="ops" id="ops" aria-label="Painel de operações do SOC simulado">
+    <div class="ops-head">
+      <div>
+        <h2>Console de operações</h2>
+        <p>Clone simulado de um SOC com Wazuh, Shuffle, FortiGate e IA local. Tudo roda nesta página, com os 30 casos de treino — nenhuma integração real é acionada e nenhum dado sai do navegador.</p>
+      </div>
+      <span class="sp"></span>
+      <span class="sim-badge">SIMULAÇÃO DE ESTUDO</span>
+      <button class="btn" id="btn-live" type="button" aria-pressed="true">Pausar fluxo</button>
+      <button class="btn ghost" id="btn-ops-toggle" type="button" aria-expanded="true">Recolher painel</button>
+    </div>
+    <div class="ops-body" id="ops-body">
+      <div class="integrations" id="integrations" aria-label="Status das integrações simuladas"></div>
+      <div class="ops-grid">
+        <div class="ops-panel">
+          <h3>Fluxo de eventos — FortiGate + Wazuh</h3>
+          <p class="sub">Eventos gerados a partir dos casos da fila. Toque em um evento para abrir o ticket correspondente.</p>
+          <ul class="stream" id="stream"></ul>
+        </div>
+        <div>
+          <div class="ops-panel">
+            <h3>Arquitetura simulada</h3>
+            <p class="sub">Como as peças se falariam num SOC real — aqui, reproduzido só na tela.</p>
+            <div class="arch" aria-label="Fluxo da arquitetura">
+              <div class="node"><b>FortiGate</b><span>firewall · VPN · IPS</span></div><span class="arr">→</span>
+              <div class="node"><b>EDR / IdP</b><span>endpoint · identidade</span></div><span class="arr">→</span>
+              <div class="node"><b>Wazuh</b><span>SIEM · regras · correlação</span></div><span class="arr">→</span>
+              <div class="node"><b>FastAPI</b><span>Python · webhook · API REST</span></div><span class="arr">→</span>
+              <div class="node"><b>Shuffle</b><span>SOAR · playbooks</span></div><span class="arr">+</span>
+              <div class="node"><b>Ollama / Qwen</b><span>IA local · GPU CUDA</span></div><span class="arr">→</span>
+              <div class="node"><b>Analista N1 → N2</b><span>triagem · decisão · relatório</span></div>
+            </div>
+            <div class="metrics" id="ops-metrics" aria-label="Métricas de automação"></div>
+            <div class="sevbars" id="sevbars" aria-label="Casos por severidade"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="stats" id="stats" aria-label="Resumo do plantão"></section>
 
   <section class="shift" id="shift" aria-live="polite"></section>
@@ -225,7 +354,7 @@ textarea.f{width:100%;background:var(--bg2);border:1px solid var(--line2);border
 
   <section class="publish">
     <h2>Publicar no GitHub Pages</h2>
-    <p>Esta página é um arquivo único (<code>index.html</code>), sem servidor. Para deixar no ar no endereço grátis do GitHub:</p>
+    <p>Esta página é um arquivo único (<code>index.html</code>), sem servidor — o console Wazuh/Shuffle/FortiGate/IA local é uma simulação que roda no navegador. Para deixar no ar no endereço grátis do GitHub:</p>
     <ol>
       <li>Baixe o arquivo com o botão abaixo.</li>
       <li>No GitHub, crie um repositório público chamado exatamente <code>layse-soc.github.io</code> e envie o <code>index.html</code> para a raiz dele.</li>
@@ -241,7 +370,7 @@ textarea.f{width:100%;background:var(--bg2);border:1px solid var(--line2);border
     <p class="hint">O progresso (respostas, relatórios e plantão) fica salvo neste navegador. Use o Backup JSON para levar seu progresso para outro aparelho.</p>
   </section>
 
-  <p class="foot">Casos simulados para treino de triagem SOC N1 · INC-1041 a INC-1070 · MITRE ATT&amp;CK · SLA por severidade</p>
+  <p class="foot">Clone simulado para estudo — Wazuh (SIEM) · Shuffle (SOAR) · FortiGate · Ollama/Qwen local · Python/FastAPI · GPU CUDA reproduzidos na tela, sem integrações reais · Casos INC-1041 a INC-1070 · MITRE ATT&amp;CK · SLA por severidade</p>
 </div>
 
 <div class="toast" id="toast" role="status"></div>
@@ -272,7 +401,7 @@ var state = load();
 var selectedId = state.selectedId || CASES[0].id;
 var filters = {q:"",sev:"",status:"",cat:""};
 
-function blankProgress(){return {answers:{},checks:[],verdict:"",disposition:"",report:"",reportTouched:false,submitted:false,score:null,submittedAt:""};}
+function blankProgress(){return {answers:{},checks:[],verdict:"",disposition:"",report:"",reportTouched:false,submitted:false,score:null,submittedAt:"",playbook:null,assistantText:"",assistantKind:""};}
 function load(){
   try{
     var raw = localStorage.getItem(LS_KEY);
@@ -286,7 +415,9 @@ function save(){
 }
 function prog(c){
   if(!state.progress[c.id]) state.progress[c.id] = blankProgress();
-  return state.progress[c.id];
+  var p=state.progress[c.id], b=blankProgress();
+  for(var k in b) if(p[k]===undefined) p[k]=b[k];
+  return p;
 }
 function peek(c){ return state.progress[c.id] || blankProgress(); }
 function byId(id){ for(var i=0;i<CASES.length;i++) if(CASES[i].id===id) return CASES[i]; return CASES[0]; }
@@ -321,6 +452,350 @@ function reportFor(c){
   if(!p.reportTouched && state.mode==="guiado" && !p.submitted) return seedReport(c);
   return p.report||"";
 }
+
+
+/* ---------- clone simulado: integracoes, playbooks e assistente local ---------- */
+var PLAYBOOKS = {
+  "Phishing":{id:"PB-PHISH-01",name:"Contenção de phishing",steps:[
+    ["Enriquecer IOCs","consultar reputação de domínio/URL/hash no cache local simulado"],
+    ["Buscar destinatários","varrer a caixa de entrada corporativa por mensagens irmãs"],
+    ["Correlacionar no Wazuh","procurar cliques e logins do usuário nas últimas 24h"],
+    ["Verificar sessões no FortiGate","listar sessões de saída do host para os IOCs"],
+    ["Preparar nota do ticket","anexar evidências coletadas para a decisão do analista"]]},
+  "Acesso":{id:"PB-ID-02",name:"Resposta a acesso suspeito",steps:[
+    ["Enriquecer IPs de origem","geolocalização e reputação no cache local simulado"],
+    ["Correlacionar no Wazuh","tentativas e sucessos da conta nas últimas 24h"],
+    ["Verificar VPN no FortiGate","sessões ativas e histórico do usuário"],
+    ["Checar MFA no IdP","pushes aprovados/negados e dispositivos registrados"],
+    ["Preparar nota do ticket","anexar evidências coletadas para a decisão do analista"]]},
+  "Identidade":{id:"PB-ID-02",name:"Resposta a acesso suspeito",steps:[
+    ["Enriquecer IPs de origem","geolocalização e reputação no cache local simulado"],
+    ["Correlacionar no Wazuh","tentativas e sucessos da conta nas últimas 24h"],
+    ["Verificar VPN no FortiGate","sessões ativas e histórico do usuário"],
+    ["Checar MFA no IdP","pushes aprovados/negados e dispositivos registrados"],
+    ["Preparar nota do ticket","anexar evidências coletadas para a decisão do analista"]]},
+  "Malware":{id:"PB-EDR-03",name:"Isolamento e coleta EDR",steps:[
+    ["Enriquecer hash","reputação do arquivo no cache local simulado"],
+    ["Correlacionar no Wazuh","outros hosts com o mesmo hash ou processo"],
+    ["Verificar sessões no FortiGate","conexões de saída do host afetado"],
+    ["Coletar artefatos do EDR","processo pai, linha de comando e arquivos criados"],
+    ["Preparar nota do ticket","anexar evidências coletadas para a decisão do analista"]]},
+  "Ransomware":{id:"PB-EDR-03",name:"Isolamento e coleta EDR",steps:[
+    ["Enriquecer hash","reputação do arquivo no cache local simulado"],
+    ["Correlacionar no Wazuh","outros hosts com o mesmo hash ou processo"],
+    ["Verificar sessões no FortiGate","conexões de saída do host afetado"],
+    ["Coletar artefatos do EDR","processo pai, linha de comando e arquivos criados"],
+    ["Preparar nota do ticket","anexar evidências coletadas para a decisão do analista"]]},
+  "Exfiltração":{id:"PB-DLP-04",name:"Contenção de exfiltração",steps:[
+    ["Medir o volume","bytes de saída do host/usuário na janela do alerta"],
+    ["Correlacionar no Wazuh","acessos a arquivos antes do envio"],
+    ["Verificar destino no FortiGate","categoria e reputação do destino"],
+    ["Checar DLP/proxy","política aplicada e arquivos envolvidos"],
+    ["Preparar nota do ticket","anexar evidências coletadas para a decisão do analista"]]},
+  "Persistência":{id:"PB-HUNT-05",name:"Caça e contenção",steps:[
+    ["Correlacionar no Wazuh","mudanças de conta/grupo e logons relacionados"],
+    ["Verificar sessões no FortiGate","origem das conexões administrativas"],
+    ["Enriquecer IOCs","reputação no cache local simulado"],
+    ["Caçar em outros hosts","mesmo padrão de comportamento na frota"],
+    ["Preparar nota do ticket","anexar evidências coletadas para a decisão do analista"]]},
+  "Movimento lateral":{id:"PB-HUNT-05",name:"Caça e contenção",steps:[
+    ["Correlacionar no Wazuh","logons remotos e serviços criados entre hosts"],
+    ["Verificar sessões no FortiGate","tráfego interno entre os hosts envolvidos"],
+    ["Enriquecer IOCs","reputação no cache local simulado"],
+    ["Caçar em outros hosts","mesmo padrão de comportamento na frota"],
+    ["Preparar nota do ticket","anexar evidências coletadas para a decisão do analista"]]},
+  "Comando e Controle":{id:"PB-HUNT-05",name:"Caça e contenção",steps:[
+    ["Correlacionar no Wazuh","periodicidade e destino das conexões"],
+    ["Verificar sessões no FortiGate","beacons e sessões de longa duração"],
+    ["Enriquecer IOCs","reputação no cache local simulado"],
+    ["Caçar em outros hosts","mesmo destino ou padrão na frota"],
+    ["Preparar nota do ticket","anexar evidências coletadas para a decisão do analista"]]},
+  "Reconhecimento":{id:"PB-TRIAGE-06",name:"Validação e ajuste de regra",steps:[
+    ["Enriquecer IP de origem","reputação e histórico no cache local simulado"],
+    ["Correlacionar no Wazuh","alertas anteriores da mesma origem"],
+    ["Verificar política no FortiGate","regra que tratou o tráfego e ação aplicada"],
+    ["Checar exposição","serviços publicados alcançáveis pela origem"],
+    ["Preparar nota do ticket","anexar evidências coletadas para a decisão do analista"]]},
+  "Falso positivo":{id:"PB-TRIAGE-06",name:"Validação e ajuste de regra",steps:[
+    ["Enriquecer IOCs","reputação no cache local simulado"],
+    ["Correlacionar no Wazuh","ocorrências anteriores do mesmo padrão"],
+    ["Verificar sessões no FortiGate","destino e política aplicada ao tráfego"],
+    ["Checar contexto do ativo","janela de manutenção, backup ou atualização"],
+    ["Preparar nota do ticket","anexar evidências coletadas para a decisão do analista"]]}
+};
+function playbookFor(c){ return PLAYBOOKS[c.category] || PLAYBOOKS["Falso positivo"]; }
+function fortiAction(c){
+  if(c.category==="Reconhecimento") return ["deny","act-deny"];
+  if(c.severity==="Crítica"||c.severity==="Alta") return ["monitor + alert","act-alert"];
+  return ["monitor","act-monitor"];
+}
+function firstIoc(c,types){
+  for(var i=0;i<c.iocs.length;i++) if(types.indexOf(c.iocs[i].type.toLowerCase())>=0) return c.iocs[i];
+  return c.iocs[0]||{type:"host",value:c.host};
+}
+function playbookRunCount(){
+  return CASES.filter(function(c){ return !!peek(c).playbook; }).length;
+}
+var liveOn=true, streamOffset=0, liveTick=0;
+function streamEvents(){
+  var evs=[];
+  CASES.forEach(function(c,i){
+    var fa=fortiAction(c), dst=firstIoc(c,["ip","domínio","dominio","url","domain"]);
+    evs.push({caseId:c.id,time:(c.timeline[0]||{}).time||"--:--",src:i%2?"WAZUH":"FORTIGATE",
+      cls:i%2?"src-wazuh":"src-forti",
+      msg:c.ticket+" · "+c.host+" → "+dst.value+" · "+c.category,
+      act:i%2?"ALERT":fa[0].toUpperCase(),actCls:i%2?"act-alert":fa[1]});
+  });
+  return evs;
+}
+function renderStream(){
+  var el=document.getElementById("stream"); if(!el) return;
+  var evs=streamEvents(), out=[];
+  for(var k=0;k<7;k++) out.push(evs[(streamOffset+k)%evs.length]);
+  el.innerHTML=out.map(function(e){
+    return '<li><button type="button" data-stream-case="'+esc(e.caseId)+'" aria-label="Abrir caso do evento '+esc(e.msg)+'">'+
+      '<span class="t">'+esc(e.time)+'</span><span class="src '+e.cls+'">'+e.src+'</span>'+
+      '<span class="msg">'+esc(e.msg)+'</span><span class="act '+e.actCls+'">'+esc(e.act)+'</span></button></li>';
+  }).join("");
+  Array.prototype.forEach.call(el.querySelectorAll("[data-stream-case]"),function(b){
+    b.addEventListener("click",function(){
+      selectedId=b.getAttribute("data-stream-case"); save(); renderAll();
+      document.getElementById("detail").scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  });
+}
+function renderOps(){
+  var runs=playbookRunCount();
+  var done=CASES.filter(function(c){return peek(c).submitted;}).length;
+  var eps=1180+((liveTick*37)%180), blocked=342+((liveTick*13)%60), tps=41+((liveTick*7)%14);
+  var cards=[
+    ["Wazuh","SIEM","operacional","",[["Agentes ativos","128 / 132"],["Eventos/min",String(eps)],["Regras de correlação","214"],["Alertas na fila",CASES.length+" casos"]]],
+    ["Shuffle","SOAR","operacional","",[["Playbooks publicados","6"],["Execuções suas",String(runs)],["Tempo médio","~38 s"],["Falhas (sim.)","0"]]],
+    ["FortiGate","Firewall / VPN","operacional","",[["Políticas ativas","87"],["Bloqueadas hoje",String(blocked)],["VPN SSL","24 túneis"],["IPS","atualizado"]]],
+    ["Ollama / Qwen","IA local · GPU CUDA","modelo carregado","warn",[["Modelo","qwen2.5 (sim.)"],["Inferência",tps+" tok/s (sim.)"],["VRAM","6,1 / 8 GB (sim.)"],["Dados","não saem da página"]]],
+    ["FastAPI","Python · orquestração","operacional","",[["Endpoints","/alerts /playbooks"],["Webhook Wazuh","recebendo (sim.)"],["Latência p95","84 ms (sim.)"],["Casos concluídos",done+" / "+CASES.length]]]
+  ];
+  document.getElementById("integrations").innerHTML=cards.map(function(cd){
+    return '<div class="integ"><div class="i-top"><span class="dot '+cd[3]+'"></span><div><h3>'+esc(cd[0])+
+      '</h3><span class="role">'+esc(cd[1])+'</span></div><span class="i-status">'+esc(cd[2])+'</span></div><dl>'+
+      cd[4].map(function(kv){return '<dt>'+esc(kv[0])+'</dt><dd>'+esc(kv[1])+'</dd>';}).join("")+'</dl></div>';
+  }).join("");
+  var enriched=Math.round(runs/CASES.length*100);
+  document.getElementById("ops-metrics").innerHTML=
+    metric(runs,"playbooks executados por você")+
+    metric((runs*6)+" min","tempo de coleta economizado (est.)")+
+    metric(enriched+"%","da fila enriquecida via SOAR")+
+    metric(done,"casos encerrados no console");
+  function metric(v,l){ return '<div class="metric"><b>'+esc(v)+'</b><span>'+esc(l)+'</span></div>'; }
+  var sevColor={"Crítica":"var(--crit)","Alta":"var(--alta)","Média":"var(--med)","Baixa":"var(--baixa)"};
+  document.getElementById("sevbars").innerHTML=["Crítica","Alta","Média","Baixa"].map(function(s){
+    var n=CASES.filter(function(c){return c.severity===s;}).length;
+    return '<div class="sevbar"><span>'+s+'</span><span class="track"><i style="width:'+Math.round(n/CASES.length*100)+'%;background:'+sevColor[s]+'"></i></span><output>'+n+'</output></div>';
+  }).join("");
+  renderStream();
+}
+setInterval(function(){
+  if(!liveOn||document.hidden) return;
+  liveTick++; streamOffset=(streamOffset+1)%CASES.length;
+  var ops=document.getElementById("ops");
+  if(ops&&!ops.classList.contains("closed")) renderOps();
+},5000);
+
+/* correlacao + playbook + assistente dentro do detalhe do caso */
+function renderCaseOps(c,p){
+  var pb=playbookFor(c), fa=fortiAction(c);
+  var dst=firstIoc(c,["ip","domínio","dominio","url","domain"]);
+  var pbState=p.playbook?"done":"idle";
+  var html='<div class="caseops">';
+  html+='<div class="opbox"><h3>Correlação Wazuh + FortiGate</h3>'+
+    '<p class="sub">Como o alerta chegaria ao console: SIEM correlaciona, firewall mostra a sessão, SOAR aguarda o analista.</p>'+
+    '<div class="corr">'+
+    '<div class="row"><span class="src src-wazuh">WAZUH</span><span class="what">'+esc(c.ruleId)+' · '+esc(c.source)+' · '+esc(c.host)+' · '+esc(c.user)+'</span><span class="act act-alert">ALERT '+esc(c.severity.toUpperCase())+'</span></div>'+
+    '<div class="row"><span class="src src-forti">FORTIGATE</span><span class="what">sessão '+esc(c.host)+' → '+esc(dst.value)+' ('+esc(dst.type)+') · política SOC-EGRESS</span><span class="act '+fa[1]+'">'+esc(fa[0].toUpperCase())+'</span></div>'+
+    '<div class="row"><span class="src src-shuffle">SHUFFLE</span><span class="what">playbook '+esc(pb.id)+' · '+esc(pb.name)+'</span><span class="act '+(p.playbook?"act-ok":"act-monitor")+'">'+(p.playbook?"EXECUTADO":"AGUARDANDO")+'</span></div>'+
+    '<div class="row"><span class="src src-ollama">OLLAMA</span><span class="what">qwen local · contexto do ticket carregado ('+c.timeline.length+' eventos, '+c.iocs.length+' IOCs)</span><span class="act act-ok">PRONTO</span></div>'+
+    '</div></div>';
+  html+='<div class="opbox" id="pb-box"><h3>Playbook SOAR — Shuffle (simulação)</h3>'+
+    '<p class="sub">Automação de coleta e enriquecimento. Ela junta evidências; quem decide o veredito e a disposição é você.</p>'+
+    '<div class="pb-head"><span class="pb-name">'+esc(pb.id)+' · '+esc(pb.name)+'</span>'+
+    '<span class="pb-status '+(p.playbook?"done":"")+'" id="pb-status">'+(p.playbook?"✓ executado em "+esc(p.playbook.ranAt):"não executado neste caso")+'</span>'+
+    '<span style="flex:1"></span>'+
+    '<button class="btn primary" type="button" id="btn-playbook"'+(p.submitted?" disabled":"")+'>'+(p.playbook?"Executar de novo":"Executar playbook")+'</button></div>'+
+    '<ol class="pb-steps" id="pb-steps">'+pb.steps.map(function(s,i){
+      return '<li class="'+(p.playbook?"done":"")+'" data-step="'+i+'"><span class="n">'+(p.playbook?"✓":(i+1))+'</span><span>'+esc(s[0])+'<small>'+esc(s[1])+'</small></span></li>';
+    }).join("")+'</ol>'+
+    '<div class="pb-log'+(p.playbook?" on":"")+'" id="pb-log">'+(p.playbook?esc(p.playbook.log):"")+'</div>'+
+    (p.playbook?'<div class="pb-result" id="pb-result">'+esc(p.playbook.result)+'</div>':'<div id="pb-result"></div>')+
+    '</div>';
+  html+='<div class="opbox"><h3>Assistente local de triagem — Ollama/Qwen (simulado por regras)</h3>'+
+    '<p class="sub">'+(state.mode==="realista"&&!p.submitted
+      ?"Modo realista: o assistente orienta o processo e organiza evidências, mas não entrega veredito, disposição nem respostas antes da sua entrega."
+      :"O assistente organiza evidências e sugere o próximo passo do processo. A decisão continua sua.")+'</p>'+
+    '<div class="ai-prompts">'+
+    '<button type="button" data-ai="next">Qual o próximo passo?</button>'+
+    '<button type="button" data-ai="summary">Resumir evidências</button>'+
+    '<button type="button" data-ai="ioc">Quais IOCs priorizar?</button>'+
+    '<button type="button" data-ai="note">Montar nota de passagem</button>'+
+    '</div>'+
+    (p.assistantText
+      ?'<div class="ai-out" id="ai-out"><span class="ai-meta">qwen local (sim.) · '+esc(p.assistantKind||"")+' · gerado por regras nesta página</span><span id="ai-text">'+esc(p.assistantText)+'</span></div>'+
+       '<div class="actions"><button class="btn" type="button" id="btn-ai-append">Anexar ao relatório</button>'+
+       '<button class="btn ghost" type="button" id="btn-ai-copy">Copiar</button></div>'
+      :'<p class="ai-empty" id="ai-empty">Nenhuma consulta ainda neste caso. Comece por “Qual o próximo passo?”.</p><div id="ai-slot"></div>')+
+    '</div>';
+  html+='</div>';
+  return html;
+}
+var pbTimer=null;
+function runPlaybook(c,p){
+  if(p.submitted) return;
+  var pb=playbookFor(c);
+  var btn=document.getElementById("btn-playbook"), status=document.getElementById("pb-status"),
+      log=document.getElementById("pb-log"), result=document.getElementById("pb-result");
+  if(!btn) return;
+  clearInterval(pbTimer);
+  btn.disabled=true; btn.textContent="Executando…";
+  if(status){ status.textContent="executando via Shuffle (sim.)…"; status.className="pb-status running"; }
+  if(result) result.innerHTML="";
+  var lines=["[shuffle] webhook recebido do Wazuh · "+c.ticket+" · "+pb.id];
+  if(log){ log.className="pb-log on"; log.textContent=lines.join("\n"); }
+  var stepEls=document.querySelectorAll("#pb-steps li");
+  Array.prototype.forEach.call(stepEls,function(li,i){
+    li.className=""; li.querySelector(".n").textContent=String(i+1);
+  });
+  var i=0, reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function finish(){
+    var ranAt=new Date().toLocaleString("pt-BR");
+    lines.push("[shuffle] concluído · "+pb.steps.length+"/"+pb.steps.length+" passos · evidências anexadas ao "+c.ticket);
+    p.playbook={id:pb.id,name:pb.name,ranAt:ranAt,log:lines.join("\n"),
+      result:"Playbook "+pb.id+" concluído: "+c.iocs.length+" IOCs enriquecidos, correlação de "+c.host+" / "+c.user+" e sessões do FortiGate anexadas ao ticket. Nenhuma ação destrutiva foi simulada — contenção, veredito e disposição seguem com o analista N1."};
+    if(p.checks.indexOf(2)<0) p.checks.push(2);
+    save(); renderOps(); renderStats(); renderQueue();
+    if(selectedId===c.id){
+      var b2=document.getElementById("btn-playbook"), s2=document.getElementById("pb-status"),
+          l2=document.getElementById("pb-log"), r2=document.getElementById("pb-result");
+      if(b2){ b2.disabled=!!p.submitted; b2.textContent="Executar de novo"; }
+      if(s2){ s2.textContent="✓ executado em "+ranAt; s2.className="pb-status done"; }
+      if(l2) l2.textContent=p.playbook.log;
+      if(r2){ r2.className="pb-result"; r2.textContent=p.playbook.result; }
+      var cb=document.querySelector('[data-check="2"]');
+      if(cb&&!cb.checked){ cb.checked=true; cb.closest("label").classList.add("done"); }
+    }
+    toast("Playbook "+pb.id+" executado em "+c.ticket+" (simulação).");
+  }
+  function tick(){
+    if(i>0){
+      var prev=stepEls[i-1];
+      if(prev&&selectedId===c.id){ prev.className="done"; prev.querySelector(".n").textContent="✓"; }
+      lines.push("[ok] "+pb.steps[i-1][0]+" — "+pb.steps[i-1][1]);
+      var l=document.getElementById("pb-log");
+      if(l&&selectedId===c.id){ l.textContent=lines.join("\n"); l.scrollTop=l.scrollHeight; }
+    }
+    if(i>=pb.steps.length){ clearInterval(pbTimer); finish(); return; }
+    var cur=stepEls[i];
+    if(cur&&selectedId===c.id) cur.className="run";
+    i++;
+  }
+  tick();
+  pbTimer=setInterval(tick,reduced?60:750);
+}
+function assistantReply(c,p,kind){
+  var realista=state.mode==="realista"&&!p.submitted;
+  var first=c.timeline[0]||{time:"",event:""}, last=c.timeline[c.timeline.length-1]||first;
+  if(kind==="summary"){
+    return "Resumo de evidências do "+c.ticket+" (só fatos do ticket):\n"+
+      "• Ativo: "+c.host+" · "+c.user+" · "+c.asset+"\n"+
+      "• Fonte do alerta: "+c.source+" · severidade "+c.severity+" (SLA "+SLA[c.severity]+" min)\n"+
+      "• Janela: "+first.time+" — "+first.event+"\n"+
+      "• Último evento: "+last.time+" — "+last.event+"\n"+
+      "• "+c.iocs.length+" IOCs registrados e "+c.timeline.length+" eventos na linha do tempo.\n"+
+      "MITRE mapeado no ticket: "+c.mitre+".\n"+
+      (realista?"Não vou opinar sobre o veredito no modo realista — compare a janela de eventos com o comportamento esperado do ativo e decida você."
+               :"Use esse resumo como esqueleto do relatório e acrescente o seu veredito com suas palavras.");
+  }
+  if(kind==="ioc"){
+    var order={ip:0,"domínio":1,dominio:1,domain:1,url:2,hash:3,"e-mail":4,email:4,arquivo:5,file:5,usuário:6,usuario:6,host:7};
+    var sorted=c.iocs.slice().sort(function(a,b){
+      return (order[a.type.toLowerCase()]!==undefined?order[a.type.toLowerCase()]:9)-
+             (order[b.type.toLowerCase()]!==undefined?order[b.type.toLowerCase()]:9);
+    });
+    return "Priorize nesta ordem para correlacionar no Wazuh e no FortiGate:\n"+
+      sorted.map(function(x,i){ return (i+1)+". ["+x.type+"] "+x.value; }).join("\n")+
+      "\nPara cada um, anote: já apareceu em outro host? houve sessão de saída? a reputação confirma a suspeita ou enfraquece?\n"+
+      "Não acesse URL/domínio suspeito direto do navegador — consulte reputação e logs, sem clicar.";
+  }
+  if(kind==="note"){
+    return "Nota de passagem — "+c.ticket+"\n"+
+      "Host/usuário: "+c.host+" · "+c.user+"\n"+
+      "Alerta: "+c.title+" ("+c.source+", severidade "+c.severity+")\n"+
+      "Janela: "+first.time+" a "+last.time+" · MITRE: "+c.mitre+"\n"+
+      "IOCs: "+c.iocs.map(function(x){return x.value;}).join(" · ")+"\n"+
+      "Playbook SOAR: "+(p.playbook?p.playbook.id+" executado em "+p.playbook.ranAt:"ainda não executado")+"\n"+
+      "Veredito do N1: [preencha com o seu]\n"+
+      "Ações realizadas: [o que você fez]\n"+
+      "Pedido ao próximo nível / encerramento: [o que falta decidir]";
+  }
+  /* next */
+  var answered=Object.keys(p.answers).length;
+  var step;
+  if(p.submitted) step="caso já entregue. Compare sua decisão com o gabarito abaixo e anote o que faria diferente no próximo plantão.";
+  else if(!p.playbook) step="execute o playbook "+playbookFor(c).id+" do Shuffle para enriquecer os IOCs e correlacionar "+c.host+" antes de decidir. Automação coleta; você julga.";
+  else if(p.checks.length<3) step="avance no checklist de triagem: confirme host/usuário e valide o contexto da regra "+c.ruleId+" contra a linha do tempo.";
+  else if(answered<c.questions.length) step="responda as questões de triagem ("+answered+" de "+c.questions.length+" feitas) voltando às evidências — cada questão testa um pedaço da decisão final.";
+  else if(!p.verdict) step="defina o veredito: o comportamento observado combina com o esperado para "+c.asset+" ou foge do padrão? Justifique com um evento da linha do tempo.";
+  else if(!p.disposition) step="decida a disposição pesando impacto, contenção já feita e o que só o N2 consegue fazer (acesso, autoridade, profundidade).";
+  else if((p.report||"").trim().length<40) step="escreva o relatório: o que viu, seu veredito, o que fez e o que recomenda. Quatro frases honestas valem mais que um texto copiado.";
+  else step="tudo preenchido. Releia o relatório como se fosse o N2 recebendo o ticket e entregue a triagem.";
+  return "Próximo passo sugerido: "+step+
+    (realista?"\n(Modo realista: orientação de processo apenas — sem veredito, disposição ou respostas.)":"");
+}
+var aiTimer=null;
+function askAssistant(c,p,kind){
+  var labels={next:"próximo passo",summary:"resumo de evidências",ioc:"priorização de IOCs",note:"nota de passagem"};
+  var text=assistantReply(c,p,kind);
+  p.assistantText=text; p.assistantKind=labels[kind]||kind; save();
+  var empty=document.getElementById("ai-empty"), slot=document.getElementById("ai-slot");
+  if(empty) empty.remove();
+  var out=document.getElementById("ai-out");
+  if(!out&&slot){
+    slot.innerHTML='<div class="ai-out" id="ai-out"><span class="ai-meta"></span><span id="ai-text"></span></div>'+
+      '<div class="actions"><button class="btn" type="button" id="btn-ai-append">Anexar ao relatório</button>'+
+      '<button class="btn ghost" type="button" id="btn-ai-copy">Copiar</button></div>';
+    out=document.getElementById("ai-out");
+    bindAssistantActions(c,p);
+  }
+  if(!out) return;
+  out.querySelector(".ai-meta").textContent="qwen local (sim.) · "+p.assistantKind+" · gerado por regras nesta página";
+  var span=document.getElementById("ai-text");
+  clearInterval(aiTimer);
+  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduced||text.length<2){ span.textContent=text; return; }
+  var n=0; span.textContent="";
+  aiTimer=setInterval(function(){
+    if(selectedId!==c.id||!document.getElementById("ai-text")){ clearInterval(aiTimer); return; }
+    n=Math.min(text.length,n+14);
+    span.textContent=text.slice(0,n);
+    if(n>=text.length) clearInterval(aiTimer);
+  },24);
+}
+function bindAssistantActions(c,p){
+  var append=document.getElementById("btn-ai-append"), copy=document.getElementById("btn-ai-copy");
+  if(append) append.addEventListener("click",function(){
+    if(!p.assistantText||p.submitted) return;
+    var ta=document.getElementById("report");
+    var base=ta?ta.value:(p.report||"");
+    var next=(base.trim()?base.replace(/\s+$/,"")+"\n\n":"")+p.assistantText+"\n";
+    p.report=next; p.reportTouched=true; save();
+    if(ta){ ta.value=next; updateReportCount(); ta.focus(); }
+    toast("Texto do assistente anexado ao relatório — revise com suas palavras.");
+  });
+  if(copy) copy.addEventListener("click",function(){
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(p.assistantText||"").then(function(){toast("Resposta do assistente copiada.");},function(){toast("Não consegui copiar.");});
+    } else toast("Cópia não disponível neste navegador.");
+  });
+}
+
 
 /* ---------- stats ---------- */
 function renderStats(){
@@ -415,6 +890,8 @@ function renderDetail(){
       '<dt>MITRE</dt><dd>'+esc(c.mitre)+'</dd>'+
     '</dl></div></div>';
 
+  html+=renderCaseOps(c,p);
+
   html+='<div class="sec"><h3>Linha do tempo dos eventos</h3><ol class="timeline">'+
     c.timeline.map(function(t){return '<li><time>'+esc(t.time)+'</time>'+esc(t.event)+'</li>';}).join("")+
     '</ol></div>';
@@ -503,6 +980,12 @@ function updateReportCount(){
 }
 function bindDetail(c,p){
   var el=document.getElementById("detail");
+  var pbBtn=document.getElementById("btn-playbook");
+  if(pbBtn) pbBtn.addEventListener("click",function(){ runPlaybook(c,p); });
+  Array.prototype.forEach.call(el.querySelectorAll("[data-ai]"),function(b){
+    b.addEventListener("click",function(){ askAssistant(c,p,b.getAttribute("data-ai")); });
+  });
+  bindAssistantActions(c,p);
   Array.prototype.forEach.call(el.querySelectorAll("[data-copy]"),function(b){
     b.addEventListener("click",function(){
       var v=c.iocs[Number(b.getAttribute("data-copy"))].value;
@@ -663,6 +1146,7 @@ function caseMarkdown(c){
   lines.push("- **Ativo:** "+c.asset);
   lines.push("- **MITRE ATT&CK:** "+c.mitre);
   lines.push("- **Status:** "+STATUS_LABEL[statusOf(c)].replace(/^[●✓↑] /,""));
+  if(p.playbook) lines.push("- **Playbook SOAR (simulação):** "+p.playbook.id+" · "+p.playbook.name+" · executado em "+p.playbook.ranAt);
   if(p.verdict) lines.push("- **Veredito:** "+p.verdict);
   if(p.submitted) lines.push("- **Nota:** "+p.score+"% · entregue em "+p.submittedAt);
   lines.push("","## Resumo","",c.summary,"","## Linha do tempo","");
@@ -682,7 +1166,9 @@ function caseMarkdown(c){
 function portfolioMarkdown(){
   var done=CASES.filter(function(c){return peek(c).submitted;});
   var lines=["# Portfólio SOC — Layse Sampaio","",
-    "Laboratório pessoal de triagem SOC N1: fila simulada de alertas, análise de evidências, IOCs, MITRE ATT&CK, decisão de resolver no N1 ou escalar ao N2 e relatório por ticket.","",
+    "Laboratório pessoal de triagem SOC N1 em formato de clone simulado: console com Wazuh (SIEM), Shuffle (SOAR), FortiGate e IA local Ollama/Qwen reproduzidos na tela (simulação de estudo, sem integrações reais), fila de 30 alertas, playbooks de enriquecimento, análise de evidências, IOCs, MITRE ATT&CK, decisão de resolver no N1 ou escalar ao N2 e relatório por ticket.","",
+    "- **Arquitetura simulada:** FortiGate/EDR/IdP → Wazuh → FastAPI (Python) → Shuffle + Ollama/Qwen (GPU CUDA) → analista N1/N2",
+    "- **Playbooks SOAR executados:** "+playbookRunCount()+" de "+CASES.length+" casos",
     "- **Casos concluídos:** "+done.length+" de "+CASES.length,
     "- **Resolvidos no N1:** "+done.filter(function(c){return peek(c).disposition==="resolver_n1";}).length,
     "- **Escalados ao N2:** "+done.filter(function(c){return peek(c).disposition==="escalar_n2";}).length,
@@ -693,13 +1179,14 @@ function portfolioMarkdown(){
 }
 function queueCsv(){
   function cell(v){ return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'; }
-  var rows=[["ticket","titulo","categoria","severidade","sla_min","host","usuario","mitre","status","veredito","disposicao","nota"].join(";")];
+  var rows=[["ticket","titulo","categoria","severidade","sla_min","host","usuario","mitre","status","veredito","disposicao","nota","playbook_soar"].join(";")];
   CASES.forEach(function(c){
     var p=peek(c);
     rows.push([c.ticket,c.title,c.category,c.severity,SLA[c.severity],c.host,c.user,c.mitre,
       STATUS_LABEL[statusOf(c)].replace(/^[●✓↑] /,""),p.verdict||"",
       p.disposition?(p.disposition==="escalar_n2"?"Escalar N2":"Resolver N1"):"",
-      p.submitted?p.score+"%":""].map(cell).join(";"));
+      p.submitted?p.score+"%":"",
+      p.playbook?p.playbook.id+" executado":""].map(cell).join(";"));
   });
   return "﻿"+rows.join("\r\n");
 }
@@ -789,7 +1276,20 @@ document.getElementById("btn-reset").addEventListener("click",function(){
   });
 });
 
-function renderAll(){ renderMode(); renderStats(); renderQueue(); renderDetail(); renderShift(); }
+document.getElementById("btn-live").addEventListener("click",function(){
+  liveOn=!liveOn;
+  this.textContent=liveOn?"Pausar fluxo":"Retomar fluxo";
+  this.setAttribute("aria-pressed",String(liveOn));
+  toast(liveOn?"Fluxo simulado retomado.":"Fluxo simulado pausado.");
+});
+document.getElementById("btn-ops-toggle").addEventListener("click",function(){
+  var ops=document.getElementById("ops");
+  var closed=ops.classList.toggle("closed");
+  this.textContent=closed?"Abrir painel":"Recolher painel";
+  this.setAttribute("aria-expanded",String(!closed));
+});
+
+function renderAll(){ renderMode(); renderOps(); renderStats(); renderQueue(); renderDetail(); renderShift(); }
 renderAll();
 </script>
 </body>
