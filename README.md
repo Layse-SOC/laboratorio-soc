@@ -18,6 +18,9 @@ Este laboratório simula essa fila para eu treinar esse raciocínio todos os dia
 
 ## O que tem dentro
 
+- **Console de operações simulado:** painel de integrações Wazuh (SIEM), Shuffle (SOAR), FortiGate, Ollama/Qwen local e FastAPI, com fluxo de eventos, arquitetura e métricas de automação — simulação de estudo, sem integrações reais
+- **Playbooks SOAR executáveis** passo a passo em cada caso, com log e resultado
+- **Assistente local de triagem simulado** por regras: próximo passo, evidências e IOCs; no modo realista orienta o processo sem entregar a resposta
 - **Fila simulada com 30 casos** (INC-1041 a INC-1070): phishing, força bruta, malware, ransomware, exfiltração e falsos positivos misturados
 - **Severidade, SLA com contagem, status, busca e filtros**, como numa fila real
 - **Eventos correlacionados, IOCs copiáveis, MITRE ATT&CK e checklist de triagem** em cada caso
